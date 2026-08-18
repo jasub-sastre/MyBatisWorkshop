@@ -6,5 +6,95 @@
 <mapper namespace="edu.unisabana.dyas.sampleprj.dao.mybatis.mappers.ClienteMapper">
 
 
-          	
+    <resultMap type='TipoItem' id='TipoItemResult'>
+        <id property='id' column='id'/>
+        <result property='descripcion' column='descripcion'/>
+    </resultMap>
+
+    <resultMap type='Item' id='ItemResult'>
+        <id property='id' column='id'/>
+        <result property='nombre' column='nombre'/>
+        <result property='descripcion' column='descripcion'/>
+        <result property='fechaLanzamiento' column='fechalanzamiento' typeHandler='edu.unisabana.dyas.samples.entities.SqliteDateTypeHandler'/>
+        <result property='tarifaxDia' column='tarifaxdia'/>
+        <result property='formatoRenta' column='formatorenta'/>
+        <result property='genero' column='genero'/>
+        <association property='tipo' javaType='TipoItem' resultMap='TipoItemResult' columnPrefix="ti_"/>
+    </resultMap>
+
+    <resultMap type='ItemRentado' id='ItemRentadoResult'>
+        <id property='id' column='id'/>
+        <result property='fechainiciorenta' column='fechainiciorenta' typeHandler='edu.unisabana.dyas.samples.entities.SqliteDateTypeHandler'/>
+        <result property='fechafinrenta' column='fechafinrenta' typeHandler='edu.unisabana.dyas.samples.entities.SqliteDateTypeHandler'/>
+        <association property='item' javaType='Item' resultMap='ItemResult' columnPrefix="i_"/>
+    </resultMap>
+
+    <resultMap type='Cliente' id='ClienteResult'>
+        <id property='documento' column='documento'/>
+        <result property='nombre' column='nombre'/>
+        <result property='telefono' column='telefono'/>
+        <result property='direccion' column='direccion'/>
+        <result property='email' column='email'/>
+        <result property='vetado' column='vetado'/>
+        <collection property='rentados' ofType='ItemRentado' resultMap='ItemRentadoResult' columnPrefix="ir_"/>
+    </resultMap>
+
+    <select parameterType="map" id="consultarClientes" resultMap="ClienteResult">
+        select
+        c.nombre,
+        c.documento,
+        c.telefono,
+        c.direccion,
+        c.email,
+        c.vetado,
+        ir.id as ir_id,
+        ir.fechainiciorenta as ir_fechainiciorenta,
+        ir.fechafinrenta as ir_fechafinrenta,
+        i.id as ir_i_id,
+        i.nombre as ir_i_nombre,
+        i.descripcion as ir_i_descripcion,
+        i.fechalanzamiento as ir_i_fechalanzamiento,
+        i.tarifaxdia as ir_i_tarifaxdia,
+        i.formatorenta as ir_i_formatorenta,
+        i.genero as ir_i_genero,
+        ti.id as ir_i_ti_id,
+        ti.descripcion as ir_i_ti_descripcion
+        FROM VI_CLIENTES as c
+        left join VI_ITEMRENTADO as ir on c.documento=ir.CLIENTES_documento
+        left join VI_ITEMS as i on ir.ITEMS_id=i.id
+        left join VI_TIPOITEM as ti on i.TIPOITEM_id=ti.id
+
+    </select>
+
+    <select parameterType="map" id="consultarCliente" resultMap="ClienteResult">
+        select
+        c.nombre,
+        c.documento,
+        c.telefono,
+        c.direccion,
+        c.email,
+        c.vetado,
+        ir.id as ir_id,
+        ir.fechainiciorenta as ir_fechainiciorenta,
+        ir.fechafinrenta as ir_fechafinrenta,
+        i.id as ir_i_id,
+        i.nombre as ir_i_nombre,
+        i.descripcion as ir_i_descripcion,
+        i.fechalanzamiento as ir_i_fechalanzamiento,
+        i.tarifaxdia as ir_i_tarifaxdia,
+        i.formatorenta as ir_i_formatorenta,
+        i.genero as ir_i_genero,
+        ti.id as ir_i_ti_id,
+        ti.descripcion as ir_i_ti_descripcion
+        FROM VI_CLIENTES as c
+        left join VI_ITEMRENTADO as ir on c.documento=ir.CLIENTES_documento
+        left join VI_ITEMS as i on ir.ITEMS_id=i.id
+        left join VI_TIPOITEM as ti on i.TIPOITEM_id=ti.id
+        WHERE c.documento = #{idcli}
+    </select>
+
+    <insert id="agregarItemRentadoACliente" parameterType="map">
+        INSERT INTO VI_ITEMRENTADO (CLIENTES_documento, ITEMS_id, fechainiciorenta, fechafinrenta)
+        VALUES (#{idc}, #{idit}, #{fechainicio}, #{fechafin})
+    </insert>
 </mapper>

@@ -21,10 +21,21 @@ package edu.unisabana.dyas.samples.services.client;
 import java.io.IOException;
 import java.io.InputStream;
 import java.sql.SQLException;
+
+import edu.unisabana.dyas.sampleprj.dao.mybatis.mappers.ClienteMapper;
 import org.apache.ibatis.io.Resources;
 import org.apache.ibatis.session.SqlSession;
 import org.apache.ibatis.session.SqlSessionFactory;
-import org.apache.ibatis.session.SqlSessionFactoryBuilder;
+import org.apache.ibatis.session.SqlSessionFactoryBuilder; // put it wherever makes sense in your project
+
+import org.apache.ibatis.type.BaseTypeHandler;
+import org.apache.ibatis.type.JdbcType;
+import org.apache.ibatis.type.MappedTypes;
+
+import javax.swing.*;
+import java.sql.*;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 
 /**
  *
@@ -59,16 +70,20 @@ public class MyBatisExample {
      */
     public static void main(String args[]) throws SQLException {
         SqlSessionFactory sessionfact = getSqlSessionFactory();
-
         SqlSession sqlss = sessionfact.openSession();
+        ClienteMapper cm=sqlss.getMapper(ClienteMapper.class);
 
-        
         //Crear el mapper y usarlo: 
         //ClienteMapper cm=sqlss.getMapper(ClienteMapper.class)
         //cm...
-        
-        
-        
+
+
+        java.sql.Date fechainicio = java.sql.Date.valueOf("2026-08-17");
+        java.sql.Date fechafin = java.sql.Date.valueOf("2026-08-17");
+
+        Integer rann = Integer.parseInt(JOptionPane.showInputDialog("which person?"));
+        System.out.println(cm.consultarCliente(rann));
+        cm.agregarItemRentadoACliente(123456789, 1, fechainicio, fechafin);
         sqlss.commit();
         
         
